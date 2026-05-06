@@ -36,10 +36,77 @@ const mockSelection = class extends mockRange {
 	}
 }
 
+// VS Code 1.87 Language Model API classes
+export class LanguageModelTextPart {
+	constructor(value) {
+		this.value = value
+	}
+}
+
+export class LanguageModelToolCallPart {
+	constructor(callId, name, input) {
+		this.callId = callId
+		this.name = name
+		this.input = input
+	}
+}
+
+export class LanguageModelToolResultPart {
+	constructor(callId, content) {
+		this.callId = callId
+		this.content = content
+	}
+}
+
+export const LanguageModelChatMessage = {
+	User: (content, name) => ({
+		role: LanguageModelChatMessageRole.User,
+		name,
+		content: Array.isArray(content) ? content : [new LanguageModelTextPart(content)],
+	}),
+	Assistant: (content, name) => ({
+		role: LanguageModelChatMessageRole.Assistant,
+		name,
+		content: Array.isArray(content) ? content : [new LanguageModelTextPart(content)],
+	}),
+}
+
+export const LanguageModelChatMessageRole = {
+	User: 1,
+	Assistant: 2,
+}
+
+// VS Code 1.87 LanguageModelChatToolMode enum
+export const LanguageModelChatToolMode = {
+	Auto: 0,
+	Required: 1,
+}
+
+export const CancellationTokenSource = class {
+	constructor() {
+		this.token = {
+			isCancellationRequested: false,
+			onCancellationRequested: () => mockDisposable,
+		}
+	}
+	cancel() {
+		this.token.isCancellationRequested = true
+	}
+	dispose() {}
+}
+
+export class CancellationError extends Error {
+	constructor() {
+		super("Operation cancelled")
+		this.name = "CancellationError"
+	}
+}
+
 export const workspace = {
 	workspaceFolders: [],
 	getWorkspaceFolder: () => null,
 	onDidChangeWorkspaceFolders: () => mockDisposable,
+	onDidChangeConfiguration: () => mockDisposable,
 	getConfiguration: () => ({
 		get: (key, defaultValue) => defaultValue,
 	}),
@@ -82,6 +149,11 @@ export const window = {
 	}),
 	onDidCloseTerminal: () => mockDisposable,
 	createTextEditorDecorationType: () => ({ dispose: () => {} }),
+	tabGroups: {
+		all: [],
+		close: () => Promise.resolve(),
+		onDidChangeTabs: () => mockDisposable,
+	},
 }
 
 export const commands = {
@@ -104,6 +176,16 @@ export const extensions = {
 
 export const env = {
 	openExternal: () => Promise.resolve(),
+	machineId: "test-machine-id",
+}
+
+// VS Code 1.87 lm namespace
+export const lm = {
+	selectChatModels: () => Promise.resolve([]),
+	tools: [],
+	invokeTool: () => Promise.resolve({ content: [] }),
+	registerTool: () => mockDisposable,
+	onDidChangeChatModels: () => mockDisposable,
 }
 
 export const Uri = mockUri
@@ -159,6 +241,7 @@ export default {
 	languages,
 	extensions,
 	env,
+	lm,
 	Uri,
 	Range,
 	Position,
@@ -171,4 +254,12 @@ export default {
 	EventEmitter,
 	CodeAction,
 	CodeActionKind,
+	LanguageModelTextPart,
+	LanguageModelToolCallPart,
+	LanguageModelToolResultPart,
+	LanguageModelChatMessage,
+	LanguageModelChatMessageRole,
+	LanguageModelChatToolMode,
+	CancellationTokenSource,
+	CancellationError,
 }

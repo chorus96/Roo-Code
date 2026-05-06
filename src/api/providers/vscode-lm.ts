@@ -394,9 +394,14 @@ export class VsCodeLmHandler extends BaseProvider implements SingleCompletionHan
 
 		try {
 			// Create the response stream with required options
+			const vsCodeLmTools = convertToVsCodeLmTools(metadata?.tools ?? [])
 			const requestOptions: vscode.LanguageModelChatRequestOptions = {
 				justification: `Roo Code would like to use '${client.name}' from '${client.vendor}', Click 'Allow' to proceed.`,
-				tools: convertToVsCodeLmTools(metadata?.tools ?? []),
+				tools: vsCodeLmTools,
+				toolMode:
+					vsCodeLmTools.length > 0
+						? vscode.LanguageModelChatToolMode.Auto
+						: undefined,
 			}
 
 			const response: vscode.LanguageModelChatResponse = await client.sendRequest(

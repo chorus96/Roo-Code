@@ -48,6 +48,10 @@ vi.mock("vscode", () => {
 		},
 		LanguageModelTextPart: MockLanguageModelTextPart,
 		LanguageModelToolCallPart: MockLanguageModelToolCallPart,
+		LanguageModelChatToolMode: {
+			Auto: 0,
+			Required: 1,
+		},
 		lm: {
 			selectChatModels: vi.fn(),
 		},
